@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(qalam CXX)
+project(qalam C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,6 +21,8 @@ add_executable(qalam
     src/syntax_hl.cpp
     src/helper.cpp
     src/api.cpp
+
+    req/tinyfiledialogs.c
 )
 
 # target_compile_options(qalam PRIVATE -fsanitize=address -fno-omit-frame-pointer -g)
@@ -29,8 +31,11 @@ add_executable(qalam
 target_include_directories(qalam PRIVATE ${WREN_INCLUDE_DIRS})
 
 target_compile_options(qalam PRIVATE
-    -Wall -Wextra -Wpedantic -Werror -Wshadow -Wreorder -Wunused-variable -Wsign-conversion
+    -Wall -Wextra -Wpedantic -Werror -Wshadow
+    $<$<COMPILE_LANGUAGE:CXX>:-Wreorder -Wunused-variable -Wsign-conversion>
 )
+
+set_source_files_properties(req/tinyfiledialogs.c PROPERTIES COMPILE_OPTIONS "-w")
 
 target_link_libraries(qalam PRIVATE
     SFML::Graphics

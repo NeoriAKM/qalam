@@ -55,7 +55,7 @@ void make_save_window(string& save_filename, const vector<string>& lines) {
     config.load();
 
     string buffer = save_filename;
-    
+
     Vector2f windowSize(500.f, 100.f);
 
     RenderWindow window(VideoMode(
@@ -70,10 +70,10 @@ void make_save_window(string& save_filename, const vector<string>& lines) {
     }
 
     unsigned int charsize = 15;
-    
+
     const Glyph& glyph = font.getGlyph('M', charsize, false);
     float charw = glyph.advance;
-    
+
     size_t cursorX = buffer.size();
 
     const float line_height = font.getLineSpacing(charsize);
@@ -83,7 +83,7 @@ void make_save_window(string& save_filename, const vector<string>& lines) {
 
     cursor.setFillColor(Color::White);
     text.setPosition({10.f, 5.f});
- 
+
     while (window.isOpen()) {
         while (const optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) window.close();
@@ -101,21 +101,21 @@ void make_save_window(string& save_filename, const vector<string>& lines) {
 }
 
 Button::Button(Font& f, const string& label, Vector2f pos,
-               Vector2f size, function<void()> action, function<void()> action2) 
+               Vector2f size, function<void()> action, function<void()> action2)
                : font(&f), text(f), onClick(action), onRightClick(action2)
     {
-    
+
     bg.setPosition(pos);
     bg.setSize(size);
     bg.setFillColor(Color(50, 50, 50));
     bg.setOutlineThickness(2);
     bg.setOutlineColor(Color::White);
-   
+
     text.setFont(f);
     text.setString(label);
     text.setCharacterSize(20);
     text.setFillColor(Color::White);
-   
+
     FloatRect textBounds = text.getLocalBounds();
     text.setOrigin({textBounds.position.x + textBounds.size.x / 2.0f, textBounds.position.y + textBounds.size.y / 2.0f});
     text.setPosition({pos.x + size.x / 2.0f, pos.y + size.y / 2.0f});
@@ -131,7 +131,7 @@ void Button::setText(const string& newText) {
     FloatRect textBounds = text.getLocalBounds();
 
     text.setOrigin({
-        textBounds.position.x + textBounds.size.x / 2.0f, 
+        textBounds.position.x + textBounds.size.x / 2.0f,
         textBounds.position.y + textBounds.size.y / 2.0f
     });
 
@@ -159,15 +159,10 @@ void Button::update(sf::Vector2f mousePos) {
 
 void Button::handleClick(sf::Vector2f mousePos, bool rightClick) {
     if (!bg.getGlobalBounds().contains(mousePos)) return;
-    
-    if (rightClick) {
-        if (onRightClick) onRightClick(); 
-    } else {
-        if (onClick) onClick();
-    }
 
+    if (rightClick) {if (onRightClick) onRightClick();}
+    else {if (onClick) onClick();}
     timer = 20;
-    
     bg.setFillColor(activeColor);
 }
 

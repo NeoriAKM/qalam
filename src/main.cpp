@@ -12,6 +12,7 @@
 
 extern "C" {
     #include <wren.h>
+    #include "../req/tinyfiledialogs.h"
 }
 
 #include <iostream>
@@ -36,6 +37,24 @@ struct StyledSpan {
 
 std::vector<StyledSpan> build_spans(const string& line, const string& filename, sf::Color default_color) {
     return {{ 0, line.size(), HL(line, filename, default_color)}};
+}
+
+void load_file(Editor& editor, const std::string& path) {
+    std::ifstream file(path);
+    if (!file.is_open()) return;
+
+    editor.lines.clear();
+    std::string line;
+    while (std::getline(file, line)) editor.lines.push_back(line);
+
+    if (editor.lines.empty()) editor.lines.push_back("");
+    editor.save_filename = path;
+    editor.cursorX = 0;
+    editor.cursorY = 0;
+    editor.offsetX = 0;
+    editor.offsetY = 0;
+    editor.first_visible = 0;
+    editor.last_visible  = 0;
 }
 
 //////////////////////////////////////////////////////////////////
@@ -204,7 +223,18 @@ int main(int argc, char* argv[]) {
         Button(                        // ! string button
             font, to_string(editor.lines.size()),
             {240, windowSize.y-60}, {100, 40}, [&]() {}
-        )
+        ),
+        Button(font, "open",  // ! open button
+            {windowSize.x-230, windowSize.y-60}, {100, 40},
+            [&]() {
+                const char* path = tinyfd_openFileDialog(
+                    "Choose file", "",
+                    0, nullptr, nullptr, 0
+                );
+                load_file(editor, path);
+            },
+            [&](){}
+        ),
     };
 
     editor.buttons[0].setColors(
@@ -221,6 +251,11 @@ int main(int argc, char* argv[]) {
         sf::Color(175, 175, 100, 200),
         sf::Color(255, 255, 150, 200),
         sf::Color(210, 210, 120, 200)
+    );
+    editor.buttons[3].setColors(
+        sf::Color(40, 40, 160, 200),
+        sf::Color(70, 70, 255, 200),
+        sf::Color(50, 50, 210, 200)
     );
 
     int max_line_length = 0;

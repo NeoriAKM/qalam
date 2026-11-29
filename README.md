@@ -18,6 +18,15 @@ The name comes from the Arabic word **قلم** (qalam), meaning "*pen*".
 - syntax highlight (only for NASM, and some for C++/C)
 - (soon) Mods on Wren language
 
+## Using
+
+- C++17
+- CMake for building
+- [SFML 3](https://www.sfml-dev.org/) (Graphics, Window, System)
+- [nlohmann/json](https://github.com/nlohmann/json)
+- [wren](https://wren.io)
+- [TinyFileDialogs](https://sourceforge.net/projects/tinyfiledialogs)
+
 ## Dependencies
 - C++17 compiler (GCC/Clang)
 - CMake (3.16+)
@@ -62,10 +71,7 @@ cmake --build build
 
 ## Flags
 
-You can use some flags.
-
--
-- `--nomods` or `
+You can use some flags. Thats **tab** of all flags
 
 | flag | 1-letter flag | doing |
 |:----:|:-------------:|:-----:|
@@ -111,13 +117,13 @@ Standard config:
 
 Mods are VERY simple. Mod need to be in `~/.config/mod1.wren` Have only 1 command - `System.print`. I don't realized it to end yet. Who can help me pliz
 
-## Last updates
+## Changelog
 
 ### Beta 1.4
 
-**Syntax H: advanced**
+**IDK**
 
-- Nothing
+- New button for users who launching file from **desktop icon** or **rofi/wofi** *(and etc.)* - ***Save button***
 
 ### 1.3.4
 
