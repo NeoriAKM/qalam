@@ -3,11 +3,11 @@
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 ![Last commit](https://img.shields.io/github/last-commit/NeoriAKM/qalam?color=red)
 
-# Qalam - Text editor (Beta v1.4)
+# Qalam - Text editor (Pre-Release v1.4)
 
 My first C++ project. A lightweight text editor written in C++ using SFML.
 
-As of today, it contains **1.1K** lines of C++ code (and 171 H++ code).
+As of today, it contains **1.1K** lines of C++ code (and 171 in hpp files).
 
 The name comes from the Arabic word **قلم** (qalam), meaning "*pen*".
 
@@ -68,6 +68,7 @@ cmake --build build
 | Ctrl+Shift+C | Copying all file to clipboard              |
 | Ctrl+V       | pasting text from clipboard                |
 | Ctrl+D       | copying string under cursor to next string |
+| Ctrl+O       | open file                                  |
 
 ## Flags
 
@@ -121,7 +122,7 @@ Mods are VERY simple. Mod need to be in `~/.config/mod1.wren` Have only 1 comman
 
 ### Beta 1.4
 
-**IDK**
+**open button**
 
 - New button for users who launching file from **desktop icon** or **rofi/wofi** *(and etc.)* - ***Save button***
 

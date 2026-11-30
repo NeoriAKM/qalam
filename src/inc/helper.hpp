@@ -36,6 +36,11 @@ struct Editor {
     size_t first_visible;
     size_t last_visible;
 
+    float charw;
+
+    float gaps;
+    float old_gaps = 1.f;
+
     std::vector<Button> buttons;
 };
 
@@ -62,6 +67,8 @@ inline Args parse_args(int argc, char* argv[]) {
 
 void update_visible(Editor& editor, float line_height, float window_height);
 
+void load_file(Editor& editor, const std::string& path);
+
 ////////////////// Input handles //////////////////
 
 void handle_arrows(Editor& editor, sf::Keyboard::Key code, float line_height, sf::Vector2f windowSize);
@@ -76,6 +83,4 @@ void handle_tab(Editor& editor, sf::Keyboard::Key code);
 
 void handle_enter(Editor& editor, sf::Keyboard::Key code);
 
-void handle_hotkeys(
-    Editor& editor, const sf::Event::KeyPressed* key, float line_height
-);
+void handle_hotkeys(Editor& editor, const sf::Event::KeyPressed* key, float line_height);

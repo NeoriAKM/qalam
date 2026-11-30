@@ -6,7 +6,6 @@
 #include <iostream>
 #include <fstream>
 #include "inc/dialogues.hpp"
-#include "inc/config.hpp"
 
 using namespace std;
 using namespace sf;
@@ -49,56 +48,6 @@ void handle_save_window_event(
 }
 
 ////////////////////////////////////////////////////////////
-
-void make_save_window(string& save_filename, const vector<string>& lines) {
-    Config config;
-    config.load();
-
-    string buffer = save_filename;
-
-    Vector2f windowSize(500.f, 100.f);
-
-    RenderWindow window(VideoMode(
-        {static_cast<unsigned int>(windowSize.x), static_cast<unsigned int>(windowSize.y)}
-    ), "Save window");
-    window.setFramerateLimit(30);
-
-    Font font;
-    if (!font.openFromFile(config.font_path)) {
-        std::cout << "Font not found, Sorry. [return 1]\n";
-        return;
-    }
-
-    unsigned int charsize = 15;
-
-    const Glyph& glyph = font.getGlyph('M', charsize, false);
-    float charw = glyph.advance;
-
-    size_t cursorX = buffer.size();
-
-    const float line_height = font.getLineSpacing(charsize);
-
-    Text text(font, buffer, charsize);
-    RectangleShape cursor({2.f, line_height});
-
-    cursor.setFillColor(Color::White);
-    text.setPosition({10.f, 5.f});
-
-    while (window.isOpen()) {
-        while (const optional event = window.pollEvent()) {
-            if (event->is<sf::Event::Closed>()) window.close();
-            handle_save_window_event(*event, window, buffer, cursorX, lines);
-        }
-        text.setString(buffer);
-        cursor.setPosition({10.f + cursorX * charw, 5.f});
-        window.clear(sf::Color(30, 30, 30));
-
-        window.draw(text);
-        window.draw(cursor);
-
-        window.display();
-    }
-}
 
 Button::Button(Font& f, const string& label, Vector2f pos,
                Vector2f size, function<void()> action, function<void()> action2)

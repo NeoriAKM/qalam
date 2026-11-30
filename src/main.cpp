@@ -1,5 +1,5 @@
 // ---------------------------- //
-// Qalam - Text editor v1.3.4   //
+// Qalam - Text editor v1.4     //
 // Copyright © NeoriAKM         //
 // ---------------------------- //
 
@@ -37,24 +37,6 @@ struct StyledSpan {
 
 std::vector<StyledSpan> build_spans(const string& line, const string& filename, sf::Color default_color) {
     return {{ 0, line.size(), HL(line, filename, default_color)}};
-}
-
-void load_file(Editor& editor, const std::string& path) {
-    std::ifstream file(path);
-    if (!file.is_open()) return;
-
-    editor.lines.clear();
-    std::string line;
-    while (std::getline(file, line)) editor.lines.push_back(line);
-
-    if (editor.lines.empty()) editor.lines.push_back("");
-    editor.save_filename = path;
-    editor.cursorX = 0;
-    editor.cursorY = 0;
-    editor.offsetX = 0;
-    editor.offsetY = 0;
-    editor.first_visible = 0;
-    editor.last_visible  = 0;
 }
 
 //////////////////////////////////////////////////////////////////
@@ -182,13 +164,12 @@ int main(int argc, char* argv[]) {
     }
 
     float charw = glyph1.advance;
-
-    float     gaps = charw*(to_string(editor.lines.size()).size()+1);
+    float gaps = editor.charw*(to_string(editor.lines.size()).size()+1);
     float old_gaps = 1.f;
 
     unsigned int tick = 0;
 
-    std::string cb_text = "";
+    string cb_text = "";
 
     const float line_height = font.getLineSpacing(font_size);
     const float text_x = charw; const float text_y = charw;
@@ -213,7 +194,17 @@ int main(int argc, char* argv[]) {
         Button(font, "save",  // ! save button
             {windowSize.x-120, windowSize.y-60}, {100, 40},
             [&]() {save(editor.lines, editor.save_filename);},
-            [&]() {make_save_window(editor.save_filename, editor.lines);}
+            [&]() {
+                const char* path = tinyfd_openFileDialog(
+                    "Choose file to save", "",
+                    0, nullptr, nullptr, 0
+                );
+                editor.save_filename = path;
+                if (path) {
+                    editor.save_filename = path;
+                    save(editor.lines, path);
+                }
+            }
         ),
         Button(font, "???",   // ! cursor pos button
             {20, windowSize.y-60}, {200, 40}, [&]() {
@@ -228,10 +219,14 @@ int main(int argc, char* argv[]) {
             {windowSize.x-230, windowSize.y-60}, {100, 40},
             [&]() {
                 const char* path = tinyfd_openFileDialog(
-                    "Choose file", "",
+                    "Choose file to open", "",
                     0, nullptr, nullptr, 0
                 );
-                load_file(editor, path);
+                editor.save_filename = path;
+                if (path) {
+                    editor.save_filename = path;
+                    load_file(editor, path);
+                }
             },
             [&](){}
         ),
@@ -399,7 +394,6 @@ int main(int argc, char* argv[]) {
         }
 
         window.clear(bg_color);
-
         window.draw(current_line_bg);
 
         for (size_t i = editor.first_visible; i <= editor.last_visible; i++) {

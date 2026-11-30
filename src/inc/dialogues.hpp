@@ -14,8 +14,6 @@ void handle_save_window_event(
     const std::vector<std::string>& lines
 );
 
-void make_save_window(std::string& save_filename, const std::vector<std::string>& lines);
-
 class Button : public sf::Drawable {
 private:
     sf::RectangleShape bg;

@@ -5,7 +5,11 @@
 #include <vector>
 #include <numeric>
 #include "inc/helper.hpp"
+#include <fstream>
 
+extern "C" {
+    #include "../req/tinyfiledialogs.h"
+}
 const std::string VERSION = "1.3.4";
 
 using namespace std;
@@ -21,6 +25,7 @@ void help_msg() {
     cout << "+-------------------- hotkeys -----------------------+\n";
     cout << "| Ctrl+S        -  quick save                        |\n";
     cout << "| Ctrl+Shift+S  -  save with path choice             |\n";
+    cout << "| Ctrl+O        -  open any file                     |\n";
     cout << "|                                                    |\n";
     cout << "| Ctrl+C        -  copying string under cursor       |\n";
     cout << "| Ctrl+Shift+C  -  copying ALL file to clipbaord     |\n";
@@ -75,6 +80,24 @@ void copy_vec(vector<string>& lines) {
     );
 
     sf::Clipboard::setString(sf::String(result));
+}
+
+void load_file(Editor& editor, const std::string& path) {
+    std::ifstream file(path);
+    if (!file.is_open()) return;
+
+    editor.lines.clear();
+    std::string line;
+    while (std::getline(file, line)) editor.lines.push_back(line);
+
+    if (editor.lines.empty()) editor.lines.push_back("");
+    editor.save_filename = path;
+    editor.cursorX = 0;
+    editor.cursorY = 0;
+    editor.offsetX = 0;
+    editor.offsetY = 0;
+    editor.first_visible = 0;
+    editor.last_visible  = 0;
 }
 
 void update_visible(Editor& editor, float line_height, float window_height) {
@@ -212,7 +235,15 @@ void handle_hotkeys(Editor& editor, const sf::Event::KeyPressed* key, float line
         save(editor.lines, editor.save_filename);
     }
     if (key->code == sf::Keyboard::Key::S && key->control && key->shift) {  // Ctrl+Shift+S
-        make_save_window(editor.save_filename, editor.lines);
+        const char* path = tinyfd_openFileDialog(
+            "Choose file to save", "",
+            0, nullptr, nullptr, 0
+        );
+
+        if (path) {
+            editor.save_filename = path;
+            save(editor.lines, editor.save_filename);
+        }
     }
 
     // ! COPIES
@@ -233,5 +264,15 @@ void handle_hotkeys(Editor& editor, const sf::Event::KeyPressed* key, float line
 
         editor.cursorY++;
         if (editor.cursorY > editor.last_visible) editor.offsetY += line_height;
+    }
+    if (key->code == sf::Keyboard::Key::O && key->control && !key->shift) { // Ctrl+O
+        const char* path = tinyfd_openFileDialog(
+            "Choose file to open", "",
+            0, nullptr, nullptr, 0
+        );
+        if (path) {
+            editor.save_filename = path;
+            load_file(editor, path);
+        }
     }
 }
