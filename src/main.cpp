@@ -189,6 +189,7 @@ int main(int argc, char* argv[]) {
     strnums.setFillColor(fg_color);
     cursor.setFillColor(fg_color);
     numsbg.setFillColor(sf::Color(40, 40, 40, 220));
+    numsbg.setSize({gaps + (charw/2), windowSize.y});
 
     editor.buttons = {
         Button(font, "save",  // ! save button
