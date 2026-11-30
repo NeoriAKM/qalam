@@ -124,7 +124,7 @@ Mods are VERY simple. Mod need to be in `~/.config/mod1.wren` Have only 1 comman
 
 **open button and file dialogs**
 
-- New button for users who launching file from **desktop icon** or **rofi/wofi** *(and etc.)* - ***Save button***
+- New button for users who launching file from **desktop icon** or **rofi/wofi** *(and etc.)* - ***Open button***
 
 - Output of lines now doing by-words
 
