@@ -36,11 +36,6 @@ struct Editor {
     size_t first_visible;
     size_t last_visible;
 
-    float charw;
-
-    float gaps;
-    float old_gaps = 1.f;
-
     std::vector<Button> buttons;
 };
 

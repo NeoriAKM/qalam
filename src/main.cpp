@@ -164,7 +164,7 @@ int main(int argc, char* argv[]) {
     }
 
     float charw = glyph1.advance;
-    float gaps = editor.charw*(to_string(editor.lines.size()).size()+1);
+    float gaps = charw*(to_string(editor.lines.size()).size()+1);
     float old_gaps = 1.f;
 
     unsigned int tick = 0;
@@ -282,8 +282,6 @@ int main(int argc, char* argv[]) {
         cb_text = "x: " + to_string(editor.cursorX) + " | y: " + to_string(editor.cursorY);
 
         for (auto& b : editor.buttons) b.update(mousePos); // btns updatinh
-
-        if (old_gaps != gaps) numsbg.setSize({gaps + (charw/2), windowSize.y});
 
         editor.buttons[1].setText(cb_text);
         editor.buttons[2].setText(to_string((int)editor.lines.size()));
@@ -429,7 +427,10 @@ int main(int argc, char* argv[]) {
 
         window.display();
 
-        old_gaps = gaps;
+        if (old_gaps != gaps) {
+            numsbg.setSize({gaps + (charw/2), windowSize.y});
+            old_gaps = gaps;
+        }
     }
     if (update_handle != nullptr) wrenReleaseHandle(vm, update_handle);
     if (vm) wrenFreeVM(vm);
