@@ -1,5 +1,7 @@
 #include <SFML/System/String.hpp>
 #include <SFML/Window/Clipboard.hpp>
+#include <SFML/Window/Event.hpp>
+#include <SFML/Window/Keyboard.hpp>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -273,6 +275,49 @@ void handle_hotkeys(Editor& editor, const sf::Event::KeyPressed* key, float line
         if (path) {
             editor.save_filename = path;
             load_file(editor, path);
+        }
+    }
+}
+
+void handle_mouse(
+    Editor& e, const sf::Event& event, int max_line_length,
+    float line_height, float charw, sf::Vector2f windowSize
+) {
+
+    if (const auto* mouse = event.getIf<sf::Event::MouseWheelScrolled>()) {
+        bool shift_pressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LShift) ||
+                             sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RShift);
+        bool ctrl_pressed  = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LControl) ||
+                             sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RControl);
+
+        int mod = 1;
+        if (ctrl_pressed) mod = 2;
+
+        if (mouse->wheel == sf::Mouse::Wheel::Vertical) {
+            if (shift_pressed) {
+                e.offsetX -= (int)(mouse->delta * charw * 5 * mod);
+
+                float max_scroll = std::max(0.f, max_line_length * charw - windowSize.x + 100.f);
+
+                if (e.offsetX < 0) e.offsetX = 0;
+                if (e.offsetX > max_scroll) e.offsetX = max_scroll;
+
+            } else {
+                // Vertical
+                e.offsetY -= (int)(mouse->delta * line_height * 3 * mod);
+                float max_scroll = std::max(0.f, e.lines.size() * line_height - windowSize.y + 100.f);
+                if (e.offsetY < 0) e.offsetY = 0;
+                if (e.offsetY > max_scroll) e.offsetY = max_scroll;
+            }
+        }
+        // Horizontal touchpad
+        else if (mouse->wheel == sf::Mouse::Wheel::Horizontal) {
+            e.offsetX -= (int)(mouse->delta * charw * 5 * mod);
+
+            float max_scroll = std::max(0.f, max_line_length * charw - windowSize.x + 100.f);
+
+            if (e.offsetX < 0) e.offsetX = 0;
+            if (e.offsetX > max_scroll) e.offsetX = max_scroll;
         }
     }
 }

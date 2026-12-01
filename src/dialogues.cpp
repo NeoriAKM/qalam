@@ -16,37 +16,6 @@ void save(const vector<string>& list, string filename) {
     for (const auto& line : list) out << line << '\n';
 }
 
-void handle_save_window_event(
-    const Event& event, RenderWindow& window,
-    string& buffer, size_t& cursorX,
-    const std::vector<string>& lines
-) {
-    if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
-        if (key->code == Keyboard::Key::Left && cursorX > 0) cursorX--;
-        if (key->code == Keyboard::Key::Right && cursorX < buffer.size()) cursorX++;
-
-        if (key->code == Keyboard::Key::Backspace && cursorX > 0) {
-            buffer.erase(cursorX - 1, 1);
-            cursorX--;
-        }
-        if (key->code == Keyboard::Key::Delete && cursorX < buffer.size()) {
-            buffer.erase(cursorX, 1);
-        }
-        if (key->code == Keyboard::Key::Enter) {
-            save(lines, buffer);
-            window.close();
-        }
-        if (key->code == Keyboard::Key::Escape) window.close();
-    }
-
-    if (const auto* t = event.getIf<sf::Event::TextEntered>()) {
-        if (t->unicode >= 32 && t->unicode < 127) {
-            buffer.insert(cursorX, 1, static_cast<char>(t->unicode));
-            cursorX++;
-        }
-    }
-}
-
 ////////////////////////////////////////////////////////////
 
 Button::Button(Font& f, const string& label, Vector2f pos,

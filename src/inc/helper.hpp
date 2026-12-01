@@ -79,3 +79,8 @@ void handle_tab(Editor& editor, sf::Keyboard::Key code);
 void handle_enter(Editor& editor, sf::Keyboard::Key code);
 
 void handle_hotkeys(Editor& editor, const sf::Event::KeyPressed* key, float line_height);
+
+void handle_mouse(
+    Editor& e, const sf::Event& event, int max_line_length,
+    float line_height, float charw, sf::Vector2f windowSize
+);

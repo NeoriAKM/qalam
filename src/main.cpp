@@ -170,6 +170,8 @@ int main(int argc, char* argv[]) {
     unsigned int tick = 0;
 
     string cb_text = "";
+    string message = "";
+    size_t msg_time = 0;
 
     const float line_height = font.getLineSpacing(font_size);
     const float text_x = charw; const float text_y = charw;
@@ -200,10 +202,11 @@ int main(int argc, char* argv[]) {
                     "Choose file to save", "",
                     0, nullptr, nullptr, 0
                 );
-                editor.save_filename = path;
                 if (path) {
                     editor.save_filename = path;
                     save(editor.lines, path);
+                    message = "Saved succefully!";
+                    msg_time = 2000;
                 }
             }
         ),
@@ -223,14 +226,16 @@ int main(int argc, char* argv[]) {
                     "Choose file to open", "",
                     0, nullptr, nullptr, 0
                 );
-                editor.save_filename = path;
                 if (path) {
                     editor.save_filename = path;
                     load_file(editor, path);
                 }
-            },
-            [&](){}
+            }, [&](){}
         ),
+        Button(                     // ! messages button/label
+            font, "", {windowSize.x-160, 20},
+            {150, 40}, [&]() {}
+        )
     };
 
     editor.buttons[0].setColors(
@@ -265,15 +270,14 @@ int main(int argc, char* argv[]) {
         if (flag.mods){
             if (update_handle != nullptr) {
                 WrenInterpretResult result = wrenCall(vm, update_handle);
-                if (result != WREN_RESULT_SUCCESS) {
-                    std::cerr << "[WREN ERROR] Running caught error\n";
-                }
+                if (result != WREN_RESULT_SUCCESS) {cerr << "[WREN ERROR] Running caught error\n";}
             }
         }
 
         /////////////////////////////////////////////////////////
 
         tick++;
+        msg_time--;
 
         sf::Vector2f mousePos(
             (float)sf::Mouse::getPosition(window).x,
@@ -282,10 +286,14 @@ int main(int argc, char* argv[]) {
 
         cb_text = "x: " + to_string(editor.cursorX) + " | y: " + to_string(editor.cursorY);
 
-        for (auto& b : editor.buttons) b.update(mousePos); // btns updatinh
+        for (auto& b : editor.buttons) b.update(mousePos); // btns updating
 
         editor.buttons[1].setText(cb_text);
         editor.buttons[2].setText(to_string((int)editor.lines.size()));
+        editor.buttons[4].setText(message);
+
+        if (msg_time > 1) editor.buttons[4].setText(message);
+        else              editor.buttons[4].setText("");
 
         update_visible(editor, line_height, w_height);
 
@@ -340,44 +348,7 @@ int main(int argc, char* argv[]) {
 
             /* ? MOUSE SCROLL PART ¿ */
 
-            if (const auto* mouse = event->getIf<sf::Event::MouseWheelScrolled>()) {
-
-                bool shift_pressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LShift) ||
-                                     sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RShift);
-
-                bool ctrl_pressed  = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LControl) ||
-                                     sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RControl);
-
-                int mod = 1;
-                if (ctrl_pressed) mod = 2;
-
-                if (mouse->wheel == sf::Mouse::Wheel::Vertical) {
-                    if (shift_pressed) {
-                        editor.offsetX -= (int)(mouse->delta * charw * 5 * mod);
-
-                        float max_scroll = std::max(0.f, max_line_length * charw - windowSize.x + 100.f);
-
-                        if (editor.offsetX < 0) editor.offsetX = 0;
-                        if (editor.offsetX > max_scroll) editor.offsetX = max_scroll;
-
-                    } else {
-                        // Vertical
-                        editor.offsetY -= (int)(mouse->delta * line_height * 3 * mod);
-                        float max_scroll = std::max(0.f, editor.lines.size() * line_height - windowSize.y + 100.f);
-                        if (editor.offsetY < 0) editor.offsetY = 0;
-                        if (editor.offsetY > max_scroll) editor.offsetY = max_scroll;
-                    }
-                }
-                // Horizontal touchpad
-                else if (mouse->wheel == sf::Mouse::Wheel::Horizontal) {
-                    editor.offsetX -= (int)(mouse->delta * charw * 5 * mod);
-
-                    float max_scroll = std::max(0.f, max_line_length * charw - windowSize.x + 100.f);
-
-                    if (editor.offsetX < 0) editor.offsetX = 0;
-                    if (editor.offsetX > max_scroll) editor.offsetX = max_scroll;
-                }
-            }
+            handle_mouse(editor, *event, max_line_length, line_height, charw, windowSize);
             if (editor.cursorX * charw > windowSize.x + editor.offsetX) editor.offsetX += charw;
         }
 
