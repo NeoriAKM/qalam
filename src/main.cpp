@@ -1,5 +1,5 @@
 // ---------------------------- //
-// Qalam - Text editor v1.4     //
+// Qalam - Text editor v1.4.01  //
 // Copyright © NeoriAKM         //
 // ---------------------------- //
 
@@ -196,7 +196,7 @@ int main(int argc, char* argv[]) {
     editor.buttons = {
         Button(font, "save",  // ! save button
             {windowSize.x-120, windowSize.y-60}, {100, 40},
-            [&]() {save(editor.lines, editor.save_filename);},
+            [&]() {save(editor.lines, editor.save_filename, editor.is_modified);},
             [&]() {
                 const char* path = tinyfd_openFileDialog(
                     "Choose file to save", "",
@@ -204,7 +204,7 @@ int main(int argc, char* argv[]) {
                 );
                 if (path) {
                     editor.save_filename = path;
-                    save(editor.lines, path);
+                    save(editor.lines, path, editor.is_modified);
                     message = "Saved succefully!";
                     msg_time = 2000;
                 }
@@ -215,10 +215,6 @@ int main(int argc, char* argv[]) {
             editor.cursorY = (editor.last_visible + editor.first_visible) / 2;
             editor.cursorX = buflen(editor.cursorY, editor.lines);
         }),
-        Button(                        // ! string button
-            font, to_string(editor.lines.size()),
-            {240, windowSize.y-60}, {100, 40}, [&]() {}
-        ),
         Button(font, "open",  // ! open button
             {windowSize.x-230, windowSize.y-60}, {100, 40},
             [&]() {
@@ -235,35 +231,39 @@ int main(int argc, char* argv[]) {
         Button(                     // ! messages button/label
             font, "", {windowSize.x-160, 20},
             {150, 40}, [&]() {}
+        ),
+        Button(                     // ! Information label
+            font, "", {windowSize.x-480, 20},
+            {300, 40}, [&](){}
         )
     };
 
-    editor.buttons[0].setColors(
+    editor.buttons[0].setColors( // ! save button
         sf::Color(40, 160, 40, 200),
         sf::Color(70, 255, 70, 200),
         sf::Color(50, 210, 50, 200)
     );
-    editor.buttons[1].setColors(
+    editor.buttons[1].setColors( // ! cursor position button
         sf::Color(60, 60, 60, 200),
         sf::Color(100, 100, 100, 200),
         sf::Color(80, 80, 80, 200)
     );
-    editor.buttons[2].setColors(
-        sf::Color(175, 175, 100, 200),
-        sf::Color(255, 255, 150, 200),
-        sf::Color(210, 210, 120, 200)
-    );
-    editor.buttons[3].setColors(
+    editor.buttons[2].setColors( // open button
         sf::Color(40, 40, 160, 200),
         sf::Color(70, 70, 255, 200),
         sf::Color(50, 50, 210, 200)
     );
-
+    editor.buttons[3].setColors( // Messages label
+        sf::Color(175, 175, 100, 200),
+        sf::Color(255, 255, 150, 200),
+        sf::Color(210, 210, 120, 200)
+    );
     int max_line_length = 0;
     for(const auto& line : editor.lines) {
         if((int)line.size()>max_line_length)max_line_length=line.size();
-    }
+    };
 
+    
     /* ! //////////////////// MAINLOOP ///////////////////////// ! */
 
     while (window.isOpen()) {
@@ -289,17 +289,17 @@ int main(int argc, char* argv[]) {
         for (auto& b : editor.buttons) b.update(mousePos); // btns updating
 
         editor.buttons[1].setText(cb_text);
-        editor.buttons[2].setText(to_string((int)editor.lines.size()));
-        editor.buttons[4].setText(message);
+        editor.buttons[3].setText(message);
+        editor.buttons[4].setText(editor.save_filename + (editor.is_modified?"*":""));
 
-        if (msg_time > 1) editor.buttons[4].setText(message);
-        else              editor.buttons[4].setText("");
+
+        if (msg_time > 1) editor.buttons[3].setText(message);
+        else              editor.buttons[3].setText("");
 
         update_visible(editor, line_height, w_height);
 
         while (const optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) window.close();
-
 
             if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
                 handle_arrows(editor, key->code, line_height, windowSize);
@@ -307,7 +307,6 @@ int main(int argc, char* argv[]) {
                 handle_tab(editor, key->code);
                 handle_enter(editor, key->code);
                 handle_hotkeys(editor, key, line_height);
-
                 tick = 0;
             }
 
@@ -325,10 +324,10 @@ int main(int argc, char* argv[]) {
                         default: editor.lines[editor.cursorY].insert(editor.cursorX, 1, typed);
                     }
                     editor.cursorX++;
-
                     tick = 0;
+                    editor.is_modified = true;
 
-                    for(const auto& line : editor.lines) {
+                    for(const auto&line:editor.lines) {
                         if((int)line.size()>max_line_length)max_line_length=line.size();
                     }
                 }

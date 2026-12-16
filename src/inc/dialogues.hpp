@@ -6,7 +6,10 @@
 #include <vector>
 #include <functional>
 
-void save(const std::vector<std::string>& list, std::string filename);
+void save(
+    const std::vector<std::string>& list,
+    std::string filename, bool& m
+);
 
 void handle_save_window_event(
     const sf::Event& event, sf::RenderWindow& window,

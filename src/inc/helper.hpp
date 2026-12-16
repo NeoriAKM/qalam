@@ -37,6 +37,8 @@ struct Editor {
     size_t last_visible;
 
     std::vector<Button> buttons;
+
+    bool is_modified = false;
 };
 
 inline Args parse_args(int argc, char* argv[]) {

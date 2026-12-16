@@ -12,7 +12,7 @@
 extern "C" {
     #include "../req/tinyfiledialogs.h"
 }
-const std::string VERSION = "1.3.4";
+const std::string VERSION = "1.4.01";
 
 using namespace std;
 
@@ -100,6 +100,7 @@ void load_file(Editor& editor, const std::string& path) {
     editor.offsetY = 0;
     editor.first_visible = 0;
     editor.last_visible  = 0;
+    editor.is_modified = false;
 }
 
 void update_visible(Editor& editor, float line_height, float window_height) {
@@ -166,14 +167,16 @@ sf::Vector2f windowSize, std::string placeholder
                 editor.lines[editor.cursorY].erase(editor.cursorX - 1, 1);
                 editor.cursorX--;
             }
-        } else { // simple backspace
-
+        } else {
+            
             // Placeholder removing
             if (editor.lines[editor.cursorY] == placeholder) {editor.lines[editor.cursorY] = ""; editor.cursorX = 0;}
 
+            // Simple backspace
             if (editor.cursorX > 0) {
                 editor.lines[editor.cursorY].erase(editor.cursorX - 1, 1);
                 editor.cursorX--;
+                editor.is_modified = true;
             } else if (editor.cursorY > 0) {
                 size_t old_len = buflen(editor.cursorY - 1, editor.lines);
                 editor.lines[editor.cursorY - 1] += editor.lines[editor.cursorY];
@@ -188,10 +191,12 @@ sf::Vector2f windowSize, std::string placeholder
                 if (editor.offsetY > max_scroll) editor.offsetY = (int)max_scroll;
                 if (editor.offsetY < 0) editor.offsetY = 0;
 
+                editor.is_modified = true;
                 update_visible(editor, line_height, windowSize.y);
             }
         }
     }
+    // Delete key
     if (key->code == sf::Keyboard::Key::Delete && editor.cursorX < buflen(editor.cursorY, editor.lines)) {
         editor.lines[editor.cursorY].erase(editor.cursorX, 1);
     }
@@ -204,6 +209,7 @@ void handle_tab(Editor& editor, sf::Keyboard::Key code) {
             editor.lines[editor.cursorY].insert(editor.cursorX, 1, ' ');
             editor.cursorX++;
         }
+        editor.is_modified = true;
     }
 }
 
@@ -219,6 +225,7 @@ void handle_enter(Editor& editor, sf::Keyboard::Key code) {
         editor.lines.insert(editor.lines.begin() + static_cast<std::ptrdiff_t>(editor.cursorY+1), (std::string(indent, ' ') + rest));
         editor.cursorY++;
         editor.cursorX = indent;
+        editor.is_modified = true;
     }
 }
 
@@ -234,7 +241,7 @@ void handle_hotkeys(Editor& editor, const sf::Event::KeyPressed* key, float line
 
     // ! SAVES
     if (key->code == sf::Keyboard::Key::S && key->control && !key->shift) { // ctrl+S
-        save(editor.lines, editor.save_filename);
+        save(editor.lines, editor.save_filename, editor.is_modified);
     }
     if (key->code == sf::Keyboard::Key::S && key->control && key->shift) {  // Ctrl+Shift+S
         const char* path = tinyfd_openFileDialog(
@@ -244,7 +251,7 @@ void handle_hotkeys(Editor& editor, const sf::Event::KeyPressed* key, float line
 
         if (path) {
             editor.save_filename = path;
-            save(editor.lines, editor.save_filename);
+            save(editor.lines, editor.save_filename, editor.is_modified);
         }
     }
 

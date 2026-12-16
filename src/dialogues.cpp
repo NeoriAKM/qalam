@@ -10,10 +10,11 @@
 using namespace std;
 using namespace sf;
 
-void save(const vector<string>& list, string filename) {
+void save(const vector<string>& list, string filename, bool& m) {
     ofstream out(filename);
     if (!out.is_open()) {cerr << "Cannot open file for writing\n"; return;}
     for (const auto& line : list) out << line << '\n';
+    m = false;
 }
 
 ////////////////////////////////////////////////////////////
