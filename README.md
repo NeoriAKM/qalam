@@ -13,8 +13,7 @@ The name comes from the Arabic word **قلم** (qalam), meaning "*pen*".
 
 ## Features
 - Basic work with lines and saving, like any other text editor
-- Custom font, font size, and theme via config file
-- Dark and light themes
+- Custom font, font size, and color manipulations via config file
 - syntax highlight (only for NASM, and some for C++/C)
 - (soon) Mods on Wren language
 
@@ -34,7 +33,7 @@ The name comes from the Arabic word **قلم** (qalam), meaning "*pen*".
 - [nlohmann/json](https://github.com/nlohmann/json)
 - [wren](https://wren.io)
 
-*And: recommended OS is linux. Often - Arch*
+> And: recommended OS is linux. Often - Arch
 
 *Install all on Arch Linux:*
 
@@ -164,7 +163,7 @@ Mods are VERY simple. Mod need to be in `~/.config/mod1.wren` Have only 1 comman
 
 - Fixed visual bug: It is draws lines over the background of numbers.
 
-- Messages moved to new file - `helper.cpp`
+- Messages moved to new file - `helper.cpp` (--help, --version)
 
 ### 1.3 & 1.3.1
 
@@ -195,7 +194,7 @@ Syntax highlight
 ## Milestones
 
 ### normal
-- [ ] split draw cycle to tokens
+- [x] split draw cycle to tokens
 
 ### lines count
 > **You can check lines count with command** `find src -type f -name "*.cpp" -exec cat {} + | wc -l`
