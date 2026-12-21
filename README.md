@@ -3,7 +3,7 @@
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 ![Last commit](https://img.shields.io/github/last-commit/NeoriAKM/qalam?color=red)
 
-# Qalam - Text editor (v1.4)
+# Qalam - Text editor (v1.4.01)
 
 My first C++ project. A lightweight text editor written in C++ using SFML.
 
@@ -119,6 +119,14 @@ Standard config:
 Mods are VERY simple. Mod need to be in `~/.config/mod1.wren` Have only 1 command - `System.print`. I don't realized it to end yet. Who can help me pliz
 
 ## Changelog
+
+### 1.4.01
+
+**Information about file**
+
+- Removed useless button thats shows count of lines in file. Removed, because cursor-pos button can do the same and more.
+
+- Added info label that showing filename, and little star if not saved.
 
 ### 1.4
 

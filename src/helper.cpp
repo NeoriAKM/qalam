@@ -199,6 +199,7 @@ sf::Vector2f windowSize, std::string placeholder
     // Delete key
     if (key->code == sf::Keyboard::Key::Delete && editor.cursorX < buflen(editor.cursorY, editor.lines)) {
         editor.lines[editor.cursorY].erase(editor.cursorX, 1);
+        editor.is_modified = true;
     }
 }
 
