@@ -3,6 +3,9 @@
 ![Лицензия](https://img.shields.io/badge/License-MIT-yellow)
 ![Последний коммит](https://img.shields.io/github/last-commit/NeoriAKM/qalam?color=red)
 
+[English README here](README.md)
+[Esperanta README çi tie (Coming soon...)](doc/README.EO.md)
+
 # Qalam - Текстовый редактор (v1.4.01)
 
 > Внимание: Эта дока может быть неактуальна. При расхождениях обращайтесь к английской версии

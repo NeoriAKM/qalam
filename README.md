@@ -3,6 +3,9 @@
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 ![Last commit](https://img.shields.io/github/last-commit/NeoriAKM/qalam?color=red)
 
+[Русский README здесь](doc/README.RU.md)
+[Esperanta README çi tie (Coming soon...)](doc/README.EO.md)
+
 # Qalam - Text editor (v1.4.01)
 
 My first C++ project. A lightweight text editor written in C++ using SFML.
