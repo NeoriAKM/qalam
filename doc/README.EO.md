@@ -3,7 +3,6 @@
 ![Licenco](https://img.shields.io/badge/License-MIT-yellow)
 ![Lasta kommito](https://img.shields.io/github/last-commit/NeoriAKM/qalam?color=red)
 
-[Русский README здесь](doc/README.RU.md)
 [English README here](README.md)
 
 # Qalam - Tekstredaktilo (v1.4.01)

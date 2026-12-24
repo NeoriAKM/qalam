@@ -4,7 +4,6 @@
 ![Последний коммит](https://img.shields.io/github/last-commit/NeoriAKM/qalam?color=red)
 
 [English README here](README.md)
-[Esperanta README çi tie (Coming soon...)](doc/README.EO.md)
 
 # Qalam - Текстовый редактор (v1.4.01)
 
