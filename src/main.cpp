@@ -264,7 +264,7 @@ int main(int argc, char* argv[]) {
     };
 
     
-    /* ! //////////////////// MAINLOOP ///////////////////////// ! */
+    //////////////////// MAINLOOP /////////////////////////
 
     while (window.isOpen()) {
         if (flag.mods){
